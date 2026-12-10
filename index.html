@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101310">
+<title>GolfFX Studio</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="#simulation" aria-label="GolfFX home"><span class="brand-icon">◈</span><span>GOLF<span>FX</span><small>STUDIO</small></span></a>
+  <nav aria-label="Workspace">
+    <p>WORKSPACE</p>
+    <a href="#simulation" data-page="simulation"><span>◉</span> Simulation Lab</a>
+    <a href="#projection" data-page="projection"><span>▱</span> Floor Projection</a>
+    <a href="#history" data-page="history"><span>↶</span> Shot History</a>
+  </nav>
+  <nav aria-label="System">
+    <p>SYSTEM</p>
+    <a href="#diagnostics" data-page="diagnostics"><span>≋</span> Diagnostics</a>
+  </nav>
+  <div class="sidebar-foot"><span class="status-dot"></span><div>Local simulation<small>Hardware disconnected</small></div></div>
+</aside>
+<main>
+  <header class="topbar">
+    <div>GolfFX Studio <span>/</span> <strong id="breadcrumb">Simulation Lab</strong></div>
+    <button id="blackout" class="danger" type="button" aria-pressed="false">◐ Blackout <kbd>B</kbd></button>
+  </header>
+  <section id="simulation" class="page">
+    <div class="page-title"><div><h1>Simulation Lab</h1><p>Preview terrain and tune simulated strikes.</p></div><span class="pill"><i class="status-dot"></i> SIMULATION MODE</span></div>
+    <div class="studio-grid">
+      <div class="primary">
+        <section class="card visual">
+          <div class="card-top"><div><h2>Floor preview</h2><p id="preview-label">Fairway · Physical turf preview</p></div><button id="fullscreen" type="button" class="icon-button" aria-label="Toggle projector fullscreen" title="Projector fullscreen">⛶</button></div>
+          <div id="stage" class="stage">
+            <canvas id="floor" tabindex="-1" aria-label="Simulated terrain and divot projection"></canvas>
+            <div class="stage-label" id="stage-label"><i class="status-dot"></i><span id="phase">BALL READY</span></div>
+            <div class="stage-direction">↑ TARGET LINE</div>
+            <div class="stage-scale"><span></span> 6 in</div>
+
+          </div>
+          <div class="preview-toolbar">
+            <label class="switch-label"><input id="project" type="checkbox"> Projector output</label>
+            <button id="ready" type="button">↻ Ball ready</button>
+            <button id="clear" type="button">Clear surface</button>
+          </div>
+        </section>
+        <section class="card results">
+          <div class="card-top"><div><h2>Last shot</h2><p id="shot-summary">Run a shot to see delivery and the estimated divot.</p></div><strong id="shape" class="metric-shape">—</strong></div>
+          <div id="metrics" class="metrics"></div>
+        </section>
+      </div>
+      <div class="controls">
+        <section class="card controls-card">
+          <div class="card-top"><div><h2>Shot setup</h2><p>Choose a preset or adjust delivery.</p></div></div>
+          <form id="shot-form">
+            <label>Shot preset<select id="preset"></select></label>
+            <div class="fields">
+              <label>Surface<select name="surface" id="surface"></select></label>
+              <label>Club<select name="club" id="club"></select></label>
+            </div>
+            <div class="fields">
+              <label>Attack angle <small>°</small><input name="attack" type="number" step="0.1" min="-30" max="30"></label>
+              <label>Club path <small>°</small><input name="path" type="number" step="0.1" min="-45" max="45"></label>
+              <label>Club speed <small>mph</small><input name="speed" type="number" step="0.1" min="0" max="200"></label>
+              <label>Ball speed <small>mph</small><input name="ballSpeed" type="number" step="0.1" min="0" max="300"></label>
+            </div>
+            <details><summary>More shot inputs</summary><div class="fields extended">
+              <label>Face angle <small>°</small><input name="face" type="number" step="0.1" min="-90" max="90"></label>
+              <label>Horizontal launch <small>°</small><input name="launch" type="number" step="0.1" min="-90" max="90"></label>
+              <label>Spin <small>rpm</small><input name="spin" type="number" min="0" max="20000"></label>
+              <label>Spin axis <small>°</small><input name="axis" type="number" step="0.1" min="-90" max="90"></label>
+              <label>Impact lateral <small>mm</small><input name="impactX" type="number" min="-60" max="60"></label>
+              <label>Impact vertical <small>mm</small><input name="impactY" type="number" min="-40" max="40"></label>
+              <label>Hand<select name="hand"><option value="right">Right</option><option value="left">Left</option></select></label>
+              <label>Seed<input name="seed" type="number" min="0" max="4294967295" placeholder="Auto"></label>
+            </div></details>
+            <button class="accent launch" type="submit"><span aria-hidden="true">▶︎</span> &nbsp; Simulate shot</button>
+          </form>
+        </section>
+        <section class="card controls-card">
+          <div class="card-top"><div><h2>Divot tuner</h2><p>Visual estimates in physical units.</p></div><button type="button" id="reset-tuning">Reset</button></div>
+          <div id="tuners"></div>
+          <label class="mode-label">Session mode<select id="mode"><option>Hybrid</option><option>Practice</option></select></label>
+        </section>
+      </div>
+    </div>
+  </section>
+  <section id="projection" class="page" hidden>
+    <div class="page-title"><div><h1>Floor Projection</h1><p>Configure the simulated output and reference marks.</p></div></div>
+    <section class="card standalone"><div class="card-top"><div><h2>Projection settings</h2><p>Move the output window to the overhead display, then enter fullscreen. Reference marks require physical calibration.</p></div><button id="open-output" class="accent" type="button">Open output window</button></div>
+    <form id="output-form">
+      <div class="fields">
+        <label>Ball origin X <small>in</small><input name="x" type="number" step="0.1" min="-22" max="22" value="0"></label>
+        <label>Ball origin Y <small>in</small><input name="y" type="number" step="0.1" min="-9" max="14" value="0"></label>
+        <label>Target direction <small>°</small><input name="target" type="number" step="0.1" min="-180" max="180" value="0"></label>
+        <label>Dark zone radius <small>in</small><input name="darkZone" type="number" step="0.1" min="0" max="18" value="2"></label>
+        <label>Surface intensity <small>%</small><input name="intensity" type="number" min="0" max="100" value="0"></label>
+      </div>
+      <details>
+        <summary>Physical footprint and four-corner correction</summary>
+        <p>Enter the measured footprint dimensions and adjust each corner in percent of the output frame. Show reference marks for alignment.</p>
+        <div class="fields">
+          <label>Footprint width <small>in</small><input name="physicalWidth" type="number" step="any" min="18" max="240"></label>
+          <label>Footprint height <small>in</small><input name="physicalHeight" type="number" step="any" min="12" max="180"></label>
+        </div>
+        <div class="fields" id="corner-inputs"></div>
+      </details>
+      <div class="checks">
+        <label class="switch-label"><input name="guides" type="checkbox"> Project alignment guide</label>
+        <label class="switch-label"><input name="postOnly" type="checkbox"> Post-impact only</label>
+        <label class="switch-label"><input name="calibrate" type="checkbox"> Show 1-, 3- and 6-inch reference marks</label>
+      </div>
+      <button id="save-output" class="accent" type="submit">Save settings</button><span role="status" id="save-status"></span><p id="output-status" role="status"></p>
+    </form></section>
+  </section>
+  <section id="history" class="page" hidden>
+    <div class="page-title"><div><h1>Shot History</h1><p>Review and replay simulated strikes.</p></div></div>
+    <section class="card standalone"><div class="card-top"><div><h2>Session shots</h2><p id="session-stats"></p></div><button id="download" type="button">Export JSON</button></div><div id="history-list"></div></section>
+  </section>
+  <section id="diagnostics" class="page" hidden>
+    <div class="page-title"><div><h1>Diagnostics</h1><p>Inspect local simulation and output status.</p></div></div>
+    <section class="card standalone"><dl id="diagnostic-list"></dl></section>
+  </section>
+</main>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>
