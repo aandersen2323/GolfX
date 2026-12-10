@@ -1,4 +1,4 @@
-import { clubs, defaultCorners, defaults, divotFor, initialState, presets, projectionMatrix, shotShape, surfaces, transition } from './model.js';
+import { clubs, defaultCorners, defaults, divotFor, initialState, lieExamples, presets, projectionMatrix, shotShape, surfaces, transition } from './model.js';
 import { renderAnalytics, sessionSummary } from './analytics.js';
 import { decodeHistory, encodeHistory, historyKey, historyLimit } from './history.js';
 import { createRenderer } from './renderer.js';
@@ -7,6 +7,7 @@ const byId = (id) => document.getElementById(id);
 const form = byId('shot-form');
 const output = byId('output-form');
 const preset = byId('preset');
+const lie = byId('surface');
 const stage = byId('stage');
 const canvas = byId('floor');
 const project = byId('project');
@@ -66,10 +67,11 @@ function fillSelect(element, entries) {
   for (const [value, label] of entries) element.add(new Option(label, value));
 }
 
-fillSelect(byId('surface'), Object.entries(surfaces).map(([key, item]) => [key, item.label]));
+fillSelect(lie, Object.keys(lieExamples).map((key) => [key, surfaces[key].label]));
 fillSelect(byId('club'), Object.entries(clubs).map(([key, item]) => [key, item[0]]));
 fillSelect(byId('dashboard-club'), [['', 'All clubs'], ...Object.entries(clubs).map(([key, item]) => [key, item[0]])]);
-fillSelect(preset, [...Object.keys(presets).map((key) => [key, key]), ['custom', 'Custom']]);
+const testStrikes = ['Solid iron', 'Thin iron', 'Possible heavy iron', 'Driver', 'Wedge', 'Chip', 'Putt', 'Invalid shot'];
+fillSelect(preset, [['lie', 'Default for lie'], ...testStrikes.map((key) => [key, key]), ['custom', 'Custom']]);
 for (const [key, [label, min, max]] of Object.entries(rangeSpecs)) {
   const element = document.createElement('label');
   element.className = 'slider';
@@ -120,14 +122,21 @@ function changeSurface(key) {
   syncSettings();
 }
 
-function loadPreset(key) {
-  const shot = presets[key];
-  if (!shot) return;
-  for (const [name, value] of Object.entries(shot)) {
+function loadStrike(key) {
+  const strike = presets[key === 'lie' ? lieExamples[surface] : key];
+  if (!strike) return;
+  for (const [name, value] of Object.entries(strike)) {
+    if (name === 'surface') continue;
     const control = form.elements.namedItem(name);
     if (control) control.value = value ?? '';
   }
-  if (surface !== shot.surface) changeSurface(shot.surface);
+}
+
+function chooseLie(key) {
+  changeSurface(key);
+  preset.value = 'lie';
+  loadStrike('lie');
+  byId('simulate-label').textContent = key === 'green' ? 'Simulate putt' : 'Simulate shot';
   refresh();
 }
 
@@ -273,14 +282,10 @@ function navigate() {
   refresh();
 }
 
-preset.addEventListener('change', () => loadPreset(preset.value));
+lie.addEventListener('change', () => chooseLie(lie.value));
+preset.addEventListener('change', () => loadStrike(preset.value));
 form.addEventListener('input', (event) => {
-  if (event.target === preset) return;
-  if (event.target.name !== 'seed') preset.value = 'custom';
-  if (event.target.name === 'surface') {
-    changeSurface(event.target.value);
-    refresh();
-  }
+  if (event.target !== preset && event.target !== lie && event.target.name !== 'seed') preset.value = 'custom';
 });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -417,5 +422,5 @@ byId('download').addEventListener('click', () => {
 });
 window.addEventListener('hashchange', navigate);
 syncSettings();
-loadPreset('Solid iron');
+chooseLie(lie.value);
 navigate();

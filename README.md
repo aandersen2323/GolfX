@@ -6,7 +6,7 @@ A local simulator for designing GolfFX floor effects and testing strikes before 
 
 Use Node.js 22 or newer and a current Chromium-based browser. From the repository root run `npm run dev` and open `http://127.0.0.1:3000` on the machine running the server. The app uses local files and has no package installation or account step. Run `npm test` for the model tests.
 
-1. In **Simulation Lab**, choose a shot preset, adjust the delivery if desired, and select **Simulate shot**. Set a numeric seed under **More shot inputs** to repeat the same divot with the same inputs.
+1. In **Simulation Lab**, choose the current lie and select **Simulate shot** or **Simulate putt**. Each lie loads a representative test strike. Open **Advanced simulation inputs** to choose a different strike or set a seed for repeatable divots.
 2. Select **Projector output** to view the emitted image. Default tee, par-3 tee, fairway, and green terrain emit black. A valid divot can still render after a shot. **Ball ready** resets the surface in Hybrid mode. Practice mode retains up to 50 divots on the current surface until cleared.
 3. From **Floor Projection**, save settings for ball origin, intensity, guides, physical dimensions, and four-corner correction. Open the separate output window, move it to the target display, and press **F** to enter fullscreen. Use **B** in either window for blackout and the studio button to restore output. The output window blanks after losing contact with the studio. A physical projector still has a black level.
 4. In **Shot History**, replay or export your simulated shots. The latest 500 simulated shots and projection settings persist in the browser. Open **Dashboard** for club-filtered averages, impact and delivery plots, and a separate wall display.

@@ -731,3 +731,7 @@ dd {
   padding: 8px 0;
   text-transform: capitalize;
 }
+
+#shot-form details:not([open]) > .extended {
+  display: none;
+}

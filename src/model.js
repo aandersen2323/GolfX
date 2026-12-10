@@ -3,11 +3,12 @@ export const surfaces = {
   tee: { label: 'Tee box', intensity: 0, material: 'grass', color: [83, 131, 58] },
   par3: { label: 'Par 3 tee', intensity: 0, material: 'grass', color: [83, 131, 58] },
   first: { label: 'First cut', intensity: 15, material: 'grass', color: [105, 135, 58] },
+  second: { label: 'Second cut', intensity: 22, material: 'grass', color: [100, 130, 55] },
   rough: { label: 'Rough', intensity: 35, material: 'grass', color: [106, 134, 57] },
-  deep: { label: 'Deep rough', intensity: 50, material: 'grass', color: [81, 111, 46] },
+  deep: { label: 'Heavy rough', intensity: 50, material: 'grass', color: [81, 111, 46] },
   bunker: { label: 'Bunker', intensity: 85, material: 'sand', color: [194, 160, 110] },
   waste: { label: 'Waste area', intensity: 75, material: 'dirt', color: [134, 105, 75] },
-  green: { label: 'Putting green', intensity: 0, material: 'grass', color: [103, 149, 72] },
+  green: { label: 'Putting', intensity: 0, material: 'grass', color: [103, 149, 72] },
   fringe: { label: 'Fringe', intensity: 15, material: 'grass', color: [90, 128, 53] },
   dirt: { label: 'Dirt', intensity: 65, material: 'dirt', color: [112, 86, 57] },
 };
@@ -35,6 +36,16 @@ export const presets = {
   Putt: fixture('green', 'putter', 0, 0, 5, 7, 0, 0, 0, 0),
   'Invalid shot': { ...fixture('fairway', 'mid', null, null, null, null, null, null, null, null), invalid: true },
 };
+
+export const lieExamples = Object.freeze({
+  fairway: 'Solid iron',
+  rough: 'Rough',
+  deep: 'Deep rough',
+  bunker: 'Bunker',
+  second: 'Rough',
+  fringe: 'Chip',
+  green: 'Putt',
+});
 
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
