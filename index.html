@@ -14,6 +14,7 @@
     <p>WORKSPACE</p>
     <a href="#simulation" data-page="simulation"><span>◉</span> Simulation Lab</a>
     <a href="#projection" data-page="projection"><span>▱</span> Floor Projection</a>
+    <a href="#dashboard" data-page="dashboard"><span>▥</span> Dashboard</a>
     <a href="#history" data-page="history"><span>↶</span> Shot History</a>
   </nav>
   <nav aria-label="System">
@@ -109,15 +110,25 @@
       </details>
       <div class="checks">
         <label class="switch-label"><input name="guides" type="checkbox"> Project alignment guide</label>
+        <label class="switch-label"><input name="deliveryGuides" type="checkbox"> Show club path and face after the shot</label>
         <label class="switch-label"><input name="postOnly" type="checkbox"> Post-impact only</label>
         <label class="switch-label"><input name="calibrate" type="checkbox"> Show 1-, 3- and 6-inch reference marks</label>
       </div>
       <button id="save-output" class="accent" type="submit">Save settings</button><span role="status" id="save-status"></span><p id="output-status" role="status"></p>
     </form></section>
   </section>
+  <section id="dashboard" class="page" hidden>
+    <div class="page-title">
+      <div><h1>Shot Dashboard</h1><p>Analyze simulated delivery, strike location, and shot shapes.</p></div>
+      <button id="open-wall" class="accent" type="button">Open wall display</button>
+    </div>
+    <label class="dashboard-filter">Club filter<select id="dashboard-club"></select></label>
+    <p id="wall-launch-status" role="status"></p>
+    <div id="dashboard-report"></div>
+  </section>
   <section id="history" class="page" hidden>
     <div class="page-title"><div><h1>Shot History</h1><p>Review and replay simulated strikes.</p></div></div>
-    <section class="card standalone"><div class="card-top"><div><h2>Session shots</h2><p id="session-stats"></p></div><button id="download" type="button">Export JSON</button></div><div id="history-list"></div></section>
+    <section class="card standalone"><div class="card-top"><div><h2>Local shot archive</h2><p id="session-stats"></p></div><button id="download" type="button">Export JSON</button></div><div id="history-list"></div></section>
   </section>
   <section id="diagnostics" class="page" hidden>
     <div class="page-title"><div><h1>Diagnostics</h1><p>Inspect local simulation and output status.</p></div></div>

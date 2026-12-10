@@ -1,4 +1,6 @@
 import { clubs, defaultCorners, defaults, divotFor, initialState, presets, projectionMatrix, shotShape, surfaces, transition } from './model.js';
+import { renderAnalytics, sessionSummary } from './analytics.js';
+import { decodeHistory, encodeHistory, historyKey, historyLimit } from './history.js';
 import { createRenderer } from './renderer.js';
 
 const byId = (id) => document.getElementById(id);
@@ -19,11 +21,13 @@ let surface = 'fairway';
 let blackout = false;
 let storageStatus = 'Available';
 let previousProjectionMode;
-let outputWindow;
+const windows = new Map();
+let historyStatus = 'Local browser archive';
+let analytics;
 let channel;
 let outputFrame;
 const channelId = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
-const outputDefaults = { x: 0, y: 0, target: 0, darkZone: 2, guides: false, postOnly: false, calibrate: false, physicalWidth: 960 / 17, physicalHeight: 520 / 17 };
+const outputDefaults = { x: 0, y: 0, target: 0, darkZone: 2, guides: false, deliveryGuides: false, postOnly: false, calibrate: false, physicalWidth: 960 / 17, physicalHeight: 520 / 17 };
 let settings = { ...outputDefaults, intensity: {}, corners: defaultCorners };
 
 try {
@@ -33,6 +37,12 @@ try {
   if (!settings.intensity || typeof settings.intensity !== 'object') settings.intensity = {};
 } catch {
   storageStatus = 'Settings unavailable';
+}
+
+try {
+  state.shots = decodeHistory(localStorage.getItem(historyKey));
+} catch {
+  historyStatus = 'Archive unavailable · session only';
 }
 
 const cornerInputs = ['Top left', 'Top right', 'Bottom right', 'Bottom left'].map((name) => {
@@ -58,6 +68,7 @@ function fillSelect(element, entries) {
 
 fillSelect(byId('surface'), Object.entries(surfaces).map(([key, item]) => [key, item.label]));
 fillSelect(byId('club'), Object.entries(clubs).map(([key, item]) => [key, item[0]]));
+fillSelect(byId('dashboard-club'), [['', 'All clubs'], ...Object.entries(clubs).map(([key, item]) => [key, item[0]])]);
 fillSelect(preset, [...Object.keys(presets).map((key) => [key, key]), ['custom', 'Custom']]);
 for (const [key, [label, min, max]] of Object.entries(rangeSpecs)) {
   const element = document.createElement('label');
@@ -123,7 +134,18 @@ function loadPreset(key) {
 const render = createRenderer(canvas, (id) => dispatch({ type: 'settled', id }));
 const format = (value, digits = 1) => Number.isFinite(value) ? value.toFixed(digits) : '—';
 function dispatch(event) {
+  const previousShots = state.shots;
   state = transition(state, event);
+  if (state.shots !== previousShots) {
+    state.shots = state.shots.slice(0, historyLimit);
+    try {
+      localStorage.setItem(historyKey, encodeHistory(state.shots));
+      historyStatus = 'Local browser archive';
+    } catch {
+      historyStatus = 'Archive write failed · session only';
+    }
+    updateAnalytics();
+  }
   refresh();
 }
 
@@ -145,7 +167,7 @@ function refresh() {
   };
   render(view, state);
   outputFrame = { view: { ...view, project: true }, state: {
-    phase: state.phase, marks: state.marks, animate: state.animate, selected: state.selected && { id: state.selected.id },
+    phase: state.phase, marks: state.marks, animate: state.animate, selected: state.selected && { id: state.selected.id, raw: state.selected.raw },
   } };
   channel?.postMessage({ type: 'frame', frame: outputFrame });
   updateMetrics();
@@ -182,6 +204,12 @@ function updateMetrics() {
   }));
 }
 
+function updateAnalytics() {
+  analytics = sessionSummary(state.shots, byId('dashboard-club').value);
+  if (location.hash === '#dashboard') renderAnalytics(byId('dashboard-report'), analytics);
+  channel?.postMessage({ type: 'analytics', summary: analytics });
+}
+
 function updateHistory() {
   const count = state.shots.length;
   const paths = state.shots.map((shot) => shot.raw.path).filter(Number.isFinite);
@@ -209,7 +237,7 @@ function updateHistory() {
   });
   const empty = document.createElement('p');
   empty.className = 'empty';
-  empty.textContent = 'No simulated shots in this session.';
+  empty.textContent = 'No simulated shots in this browser archive.';
   byId('history-list').replaceChildren(...(count ? rows : [empty]));
 }
 
@@ -218,7 +246,7 @@ function updateDiagnostics() {
     'Event source': 'Local simulator', GSPro: 'Disconnected', Uneekor: 'Disconnected',
     'Output renderer': `Canvas 2D · ${canvas.width} × ${canvas.height}`,
     'Projection state': blackout ? 'Blacked out' : state.phase,
-    'Settings storage': storageStatus, Calibration: 'User-configured footprint · physical accuracy unverified',
+    'Settings storage': storageStatus, 'Shot history': historyStatus, Calibration: 'User-configured footprint · physical accuracy unverified',
   };
   byId('diagnostic-list').replaceChildren(...Object.entries(items).map(([key, value]) => {
     const pair = document.createElement('div');
@@ -241,6 +269,7 @@ function navigate() {
     else link.removeAttribute('aria-current');
   }
   byId('breadcrumb').textContent = active.lastChild.textContent.trim();
+  if (active.dataset.page === 'dashboard') updateAnalytics();
   refresh();
 }
 
@@ -313,25 +342,46 @@ document.addEventListener('fullscreenchange', () => {
   refresh();
 });
 byId('fullscreen').addEventListener('click', toggleFullscreen);
-byId('open-output').addEventListener('click', () => {
+function openDisplay(route, buttonStatus) {
+  const status = byId(buttonStatus);
   if (typeof BroadcastChannel !== 'function') {
-    byId('output-status').textContent = 'Use fullscreen from the Floor preview on this browser.';
+    status.textContent = 'This browser does not support separate synchronized displays.';
     return;
   }
-  channel ??= new BroadcastChannel(`golffx-output-${channelId}`);
-  channel.onmessage = ({ data }) => {
-    if (data.type === 'ready') channel.postMessage({ type: 'frame', frame: outputFrame });
-    if (data.type === 'blackout') setBlackout(true);
-  };
-  if (!outputWindow || outputWindow.closed) {
-    outputWindow = window.open(`/output?session=${channelId}`, `golffx-output-${channelId}`, 'popup,width=1000,height=600');
+  if (!channel) {
+    channel = new BroadcastChannel(`golffx-output-${channelId}`);
+    channel.onmessage = ({ data }) => {
+      if (data.type === 'ready' && data.display === 'wall') updateAnalytics();
+      if (data.type === 'ready' && data.display !== 'wall') channel.postMessage({ type: 'frame', frame: outputFrame });
+      if (data.type === 'blackout') setBlackout(true);
+    };
   }
-  byId('output-status').textContent = outputWindow ? 'Output window opened.' : 'Allow pop-ups for GolfFX and try again.';
-  outputWindow?.focus();
-});
+  let display = windows.get(route);
+  if (!display || display.closed) {
+    display = window.open(`/${route}?session=${channelId}`, `golffx-${route}-${channelId}`, 'popup,width=1000,height=600');
+    if (display) windows.set(route, display);
+  }
+  status.textContent = display ? 'Display window opened.' : 'Allow pop-ups for GolfFX and try again.';
+  display?.focus();
+}
+
+byId('open-output').addEventListener('click', () => openDisplay('output', 'output-status'));
+byId('open-wall').addEventListener('click', () => openDisplay('wall', 'wall-launch-status'));
+byId('dashboard-club').addEventListener('change', updateAnalytics);
 setInterval(() => {
-  if (outputWindow && !outputWindow.closed) channel.postMessage({ type: 'heartbeat' });
+  if ([...windows.values()].some((display) => !display.closed)) channel.postMessage({ type: 'heartbeat' });
 }, 500);
+
+window.addEventListener('storage', (event) => {
+  if (event.key !== historyKey) return;
+  try {
+    state.shots = decodeHistory(event.newValue);
+    updateAnalytics();
+    if (location.hash === '#history') updateHistory();
+  } catch {
+    historyStatus = 'Archive change could not be read';
+  }
+});
 
 output.addEventListener('submit', (event) => {
   event.preventDefault();

@@ -13,9 +13,11 @@ Use a deterministic divot model in physical units. Club and strike measurements 
 ## Implemented simulation slice
 
 - Editable fixture shots, deterministic geometry, material particles, manual terrain and live divot controls.
-- Hybrid and persistent Practice modes, shot metrics, simulated shape labels, history replay, and JSON export.
+- Hybrid and persistent Practice modes, shot metrics, simulated shape labels, a 500-shot local archive, replay, and JSON export.
 - Synchronized fullscreen output window, blackout, dark zone and reference scale. Numeric four-corner correction and footprint sizing are implemented. Physical alignment and on-PC display verification remain open.
-- Automated model tests and Chromium smoke coverage of the main simulation flow.
+- Club-filtered dashboard with trends, impact plots and shape distribution, a synchronized wall-monitor window, and optional post-shot direction guides.
+- Offline Open Connect packet inspection and read-only Windows inventory.
+- Automated model, protocol and archive tests with Chromium smoke coverage of the simulation and display windows.
 
 ## Milestones and acceptance criteria
 

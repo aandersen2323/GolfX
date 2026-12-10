@@ -676,3 +676,58 @@ dd {
 .output-page:fullscreen button {
   display:none;
 }
+
+.wall-page {
+  display: block;
+}
+
+.dashboard-filter {
+  display: block;
+  max-width: 225px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.analytics-count {
+  margin: 0 0 12px;
+}
+
+.analytics-tiles, .analytics-panels {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  margin-bottom: 14px;
+}
+
+.analytics-panels {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+}
+
+.analytics-panel {
+  padding: 16px;
+}
+
+.analytics-panel p {
+  margin-top: 5px;
+}
+
+.analytics-panel canvas {
+  width: 100%;
+  display: block;
+  margin-top: 8px;
+}
+
+.analytics-panel ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analytics-panel li {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  text-transform: capitalize;
+}

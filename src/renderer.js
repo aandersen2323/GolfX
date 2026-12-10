@@ -130,6 +130,31 @@ function drawMark(ctx, mark, age) {
   ctx.restore();
 }
 
+function drawDelivery(ctx, shot) {
+  ctx.save();
+  ctx.translate(width / 2 + shot.x * inch, height * 0.62 - shot.y * inch);
+  ctx.rotate(shot.target * Math.PI / 180);
+  for (const [key, label, color, distance] of [
+    ['path', 'PATH', '#d7ffa2', 11], ['face', 'FACE', '#ffd0a1', 8],
+  ]) {
+    if (!Number.isFinite(shot[key])) continue;
+    const angle = shot[key] * Math.PI / 180;
+    const x = Math.sin(angle) * distance * inch;
+    const y = -Math.cos(angle) * distance * inch;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.setLineDash(key === 'face' ? [4, 5] : []);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = 'bold 13px system-ui';
+    ctx.fillText(`${label} ${shot[key] > 0 ? '+' : ''}${shot[key].toFixed(1)}°`, x + 7, y - 4);
+  }
+  ctx.restore();
+}
+
 export function createRenderer(canvas, onSettled) {
   canvas.width = width;
   canvas.height = height;
@@ -154,7 +179,8 @@ export function createRenderer(canvas, onSettled) {
       ctx.fillRect(0, 0, width, height);
       if (!view.blackout) {
         const opacity = view.project ? view.intensity / 100 : 1;
-        if (opacity > 0 && !(view.project && view.postOnly && state.phase === 'Ball ready')) {
+        const afterImpact = ['Impact animation', 'Shot analysis', 'Historical replay', 'Replay complete'].includes(state.phase);
+        if (opacity > 0 && (!view.project || !view.postOnly || afterImpact)) {
           if (!textures.has(view.surface)) textures.set(view.surface, texture(view.surface));
           ctx.globalAlpha = opacity;
           ctx.drawImage(textures.get(view.surface), 0, 0);
@@ -167,6 +193,9 @@ export function createRenderer(canvas, onSettled) {
         ctx.scale(scaleX, scaleY);
         ctx.translate(-width / 2, -height * 0.62);
         state.marks.forEach((item) => drawMark(ctx, item, item === key ? elapsed : 1));
+        if (view.deliveryGuides && state.selected?.raw && ['Shot analysis', 'Replay complete'].includes(state.phase)) {
+          drawDelivery(ctx, state.selected.raw);
+        }
         const x = width / 2 + view.x * inch;
         const y = height * 0.62 - view.y * inch;
         if (view.project && view.darkZone > 0) {

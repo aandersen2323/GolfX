@@ -9,9 +9,11 @@ Use Node.js 22 or newer and a current Chromium-based browser. From the repositor
 1. In **Simulation Lab**, choose a shot preset, adjust the delivery if desired, and select **Simulate shot**. Set a numeric seed under **More shot inputs** to repeat the same divot with the same inputs.
 2. Select **Projector output** to view the emitted image. Default tee, par-3 tee, fairway, and green terrain emit black. A valid divot can still render after a shot. **Ball ready** resets the surface in Hybrid mode. Practice mode retains up to 50 divots on the current surface until cleared.
 3. From **Floor Projection**, save settings for ball origin, intensity, guides, physical dimensions, and four-corner correction. Open the separate output window, move it to the target display, and press **F** to enter fullscreen. Use **B** in either window for blackout and the studio button to restore output. The output window blanks after losing contact with the studio. A physical projector still has a black level.
-4. In **Shot History**, replay or export your simulated shots. History is session-local. Projection settings persist in the browser.
+4. In **Shot History**, replay or export your simulated shots. The latest 500 simulated shots and projection settings persist in the browser. Open **Dashboard** for club-filtered averages, impact and delivery plots, and a separate wall display.
 
 Angles are in degrees. Right of the target is positive for launch, path, and face. Positive demo spin-axis values indicate rightward curvature. Handedness affects shape labels. Divot measurements and floor references use simulated inches. Check physical scale with a ruler before relying on the dimensions.
+
+On the simulator PC, see [Windows and Codex handoff](WINDOWS_HANDOFF.md) for the native PowerShell setup, local launcher and read-only inventory script.
 
 ## Current scope
 
