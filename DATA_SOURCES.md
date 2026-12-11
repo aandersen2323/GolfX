@@ -13,6 +13,8 @@ Public documentation review, 2026-12-10. The four requested GitHub repositories 
 
 ## Field verification
 
+The Windows inspection identified two local UNEEKOR VIEW sources. The connector log contains outgoing launch packets and incoming GSPro replies. The per-shot `ShotData` directory contains standard and, for some shots, AI JSON with additional fields and per-field assurance values. File timing, units, match keys, and sticker-dependent coverage need on-rig validation before live use. See [Windows integration status](INTEGRATION_STATUS.md) for the observed coverage.
+
 For every field record the source and build, raw key, canonical unit, original sign and coordinate conventions, null or sentinel behavior, observed sample count, and time it becomes available. Use redacted fixtures and keep raw originals local. Map the brief's fields into four groups.
 
 - **Launch monitor** covers ball speed, launch angles, spin components, physical ball position, club delivery, impact offsets, club and hand metadata. Verify provenance per field even within one packet.

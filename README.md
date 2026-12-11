@@ -13,7 +13,19 @@ Use Node.js 22 or newer and a current Chromium-based browser. From the repositor
 
 Angles are in degrees. Right of the target is positive for launch, path, and face. Positive demo spin-axis values indicate rightward curvature. Handedness affects shape labels. Divot measurements and floor references use simulated inches. Check physical scale with a ruler before relying on the dimensions.
 
-On the simulator PC, see [Windows and Codex handoff](WINDOWS_HANDOFF.md) for the native PowerShell setup, local launcher and read-only inventory script.
+For a single-display setup, use the Studio's **Floor preview** with **Projector output** enabled. Choose **Bunker** and simulate a shot to see sand and a divot without an overhead projector.
+
+## Windows and Uneekor discovery
+
+On Windows, run `npm.cmd test` and `npm.cmd run dev` from PowerShell, or use `start-windows.cmd` to start the simulator. The [Windows handoff](WINDOWS_HANDOFF.md) covers the launcher and inventory script.
+
+The Open Connect inspector can read existing Uneekor VIEW logs without connecting to GSPro.
+
+```powershell
+node scripts/inspect-open-connect.mjs --view-log "$env:USERPROFILE\AppData\LocalLow\UNEEKOR\VIEW\Player.log"
+```
+
+GolfFX uses simulated swing inputs today. The divot model uses club speed and attack angle to size the mark, club path to orient it, and the configured ball origin to place it. Saved VIEW shot files are a separate candidate source for attack angle. See [Windows integration status](INTEGRATION_STATUS.md) for observed field coverage and pending live checks. Keep raw logs and shot files local.
 
 ## Current scope
 
